@@ -13,7 +13,7 @@ export default (): ExpoConfig => ({
   userInterfaceStyle: 'light',
   platforms: ['android', 'web'],
   android: {
-    package: 'cl.cucurucho.app',
+    package: 'cl.mindtech.listo',
     versionCode: Number(process.env.VERSION_CODE ?? 1),
     googleServicesFile: firebase,
     adaptiveIcon: { backgroundColor: '#4B32D6', foregroundImage: './assets/android-icon-foreground.png', monochromeImage: './assets/android-icon-monochrome.png' },
