@@ -192,13 +192,13 @@ function Familia({ abrir, salir, avisosActivos, activarAvisos }: { abrir: (n: Ni
       <View style={{ gap: 10 }}>
         <Sub>Niños</Sub>
         {d.ninos.map((n) => <Pressable key={n.id} accessibilityRole="button" accessibilityLabel={`Editar a ${n.nombre}`} onPress={() => abrir(n)}><Tarjeta style={[s.linea, { backgroundColor: colorDe(n.color).fuerte }]}>
-          <View style={[s.icono, { backgroundColor: colorDe(n.color).claro, borderRadius: 26 }]}><Text style={{ fontSize: 28 }}>{n.emoji}</Text></View><Sub style={{ flex: 1, color: c.blanco }}>{n.nombre}</Sub><T style={{ color: c.blanco, fontFamily: f.fuerte }}>Editar</T></Tarjeta></Pressable>)}
+          <View style={[s.icono, { backgroundColor: colorDe(n.color).claro, borderRadius: 26 }]}><Text style={{ fontSize: 28 }}>{n.emoji}</Text></View><View style={{ flex: 1 }}><Sub style={{ color: c.blanco }}>{n.nombre}</Sub>{n.apodo ? <T style={{ color: c.blanco }}>Le dicen {n.apodo}</T> : null}</View><T style={{ color: c.blanco, fontFamily: f.fuerte }}>Editar</T></Tarjeta></Pressable>)}
         <Boton suave={!!d.ninos.length} texto="+ Agregar niño o niña" onPress={() => abrir(null)} />
       </View>
       {d.ninos.length ? <Tarjeta style={{ alignItems: 'center', padding: 20 }}>
         <T style={{ textAlign: 'center' }}>En el teléfono de cada niño, instala la app, toca “Soy niño o niña” y escribe este código:</T>
         <Text selectable style={{ fontFamily: f.titulo, fontSize: 40, letterSpacing: 6, color: c.marca }}>{d.familia.codigo}</Text>
-        <Boton chico suave texto="Compartir código" onPress={() => Share.share({ message: `Código de nuestra familia en ¡Listo!: ${d.familia.codigo}` }).catch(() => {})} />
+        <Boton chico suave texto="Compartir código" onPress={() => Share.share({ message: `Código de nuestra familia en Cucurucho: ${d.familia.codigo}` }).catch(() => {})} />
       </Tarjeta> : null}
       {avisosActivos === false ? <Tarjeta style={{ backgroundColor: c.alertaFondo }}><T style={{ fontFamily: f.fuerte }}>Las notificaciones están apagadas en este teléfono</T><T>Actívalas para saber cuando completen una tarea.</T><Boton chico texto="Activar notificaciones" onPress={activarAvisos} /></Tarjeta> : null}
       <View style={{ gap: 16 }}>

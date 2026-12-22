@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ReactNode, useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { rpc, sb, mensaje } from '../supabase';
 import { c, colorDe, f } from '../tema';
@@ -24,9 +24,9 @@ export function Bienvenida({ elegir }: { elegir: (r: 'tutor' | 'nino') => void }
   const m = useSafeAreaInsets();
   return (
     <View style={{ flex: 1, backgroundColor: c.marca, padding: 24, paddingTop: m.top + 40, paddingBottom: m.bottom + 24 }}>
-      <Text style={{ fontFamily: f.titulo, fontSize: 68, lineHeight: 80, color: c.sol }} maxFontSizeMultiplier={1}>¡Listo!</Text>
+      <Text style={{ fontFamily: f.titulo, fontSize: 60, lineHeight: 74, color: c.sol }} maxFontSizeMultiplier={1} numberOfLines={1} adjustsFontSizeToFit>Cucurucho</Text>
       <T style={{ color: c.blanco, fontSize: 20, lineHeight: 28 }}>Haz tus tareas y gana tu recompensa.</T>
-      <View style={{ flex: 1 }} />
+      <View style={{ flex: 1, minHeight: 90, alignItems: 'center', justifyContent: 'center' }}><Image source={require('../../assets/splash-icon.png')} accessibilityIgnoresInvertColors style={{ height: '88%', maxHeight: 300, aspectRatio: 1 }} resizeMode="contain" /></View>
       <T style={{ color: c.blanco, fontFamily: f.fuerte, marginBottom: 12 }}>¿Quién va a usar este teléfono?</T>
       <View style={{ gap: 12 }}>
         <Opcion emoji="🦊" titulo="Soy niño o niña" texto="Entro con el código y mi PIN" fondo={c.sol} onPress={() => elegir('nino')} />

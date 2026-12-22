@@ -30,4 +30,4 @@ jobs:
           FIRMA_CLAVE: ${{ secrets.FIRMA_CLAVE }}
         run: ./compilar-apk.sh
       - uses: actions/upload-artifact@v4
-        with: { name: listo-apk, path: listo.apk }
+        with: { name: cucurucho-apk, path: cucurucho.apk }

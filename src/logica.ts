@@ -1,7 +1,8 @@
 import { Periodo, rango, sumar } from './fechas';
 
 export type Familia = { id: string; nombre: string; codigo: string; zona: string; hora_manana: string; hora_tarde: string };
-export type Nino = { id: string; nombre: string; emoji: string; color: string; creado_at: string };
+export type Nino = { id: string; nombre: string; apodo: string | null; emoji: string; color: string; creado_at: string };
+export const comoLeDicen = (n: Nino) => n.apodo ?? n.nombre;
 export type Tarea = {
   id: string; titulo: string; emoji: string; detalle: string | null; puntos: number; periodo: Periodo; repite: boolean; dias_semana: number[];
   fecha_inicio: string; fecha_fin: string | null; hora_desde: string | null; hora_hasta: string | null; requiere_revision: boolean; pide_foto: boolean; activa: boolean;

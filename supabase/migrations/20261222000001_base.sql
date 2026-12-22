@@ -30,6 +30,7 @@ create table public.ninos (
   id uuid primary key default gen_random_uuid(),
   familia_id uuid not null references public.familias on delete cascade,
   nombre text not null check (length(trim(nombre)) between 1 and 40),
+  apodo text check (length(trim(apodo)) between 1 and 20), -- lo elige el niño; si falta se usa el nombre
   emoji text not null default '🦊',
   color text not null default 'mora',
   creado_at timestamptz not null default now()
@@ -559,7 +560,7 @@ end $$;
 create function public.ver_familia(p_codigo text) returns jsonb
 language sql stable security definer set search_path = '' as $$
   select jsonb_build_object('nombre', f.nombre, 'ninos', coalesce((
-    select jsonb_agg(jsonb_build_object('id', n.id, 'nombre', n.nombre, 'emoji', n.emoji, 'color', n.color) order by n.creado_at)
+    select jsonb_agg(jsonb_build_object('id', n.id, 'nombre', coalesce(n.apodo, n.nombre), 'emoji', n.emoji, 'color', n.color) order by n.creado_at)
     from public.ninos n where n.familia_id = f.id), '[]'::jsonb))
   from public.familias f where f.codigo = upper(trim(p_codigo))
 $$;
@@ -588,6 +589,11 @@ begin
     on conflict (user_id) do update set nino_id = excluded.nino_id;
   return jsonb_build_object('ok', true);
 end $$;
+
+create function public.editar_mi_perfil(p_apodo text, p_emoji text, p_color text) returns void
+language sql security definer set search_path = '' as $$
+  update public.ninos set apodo = nullif(trim(p_apodo), ''), emoji = p_emoji, color = p_color where id = private.exigir_nino()
+$$;
 
 create function public.completar_item(p_id uuid, p_foto text default null) returns text
 language plpgsql security definer set search_path = '' as $$
@@ -682,7 +688,7 @@ begin
           from public.items i join public.tareas t on t.id = i.tarea_id
           where i.nino_id = n.id and i.estado = 'pendiente' and i.inicio <= hoy and i.fin >= hoy;
         if v_total > 0 then
-          perform private.avisar(f.id, n.id, 'manana', '¡Buenos días, ' || n.nombre || '! ' || n.emoji,
+          perform private.avisar(f.id, n.id, 'manana', '¡Buenos días, ' || coalesce(n.apodo, n.nombre) || '! ' || n.emoji,
             case when v_total = 1 then 'Hoy tienes 1 tarea: ' else 'Hoy tienes ' || v_total || ' tareas: ' end || left(v_lista, 400));
         end if;
       end loop;
@@ -753,6 +759,7 @@ grant execute on function private.mi_familia(), private.mi_nino(), private.famil
 grant execute on function public.crear_familia(text, text, text), public.guardar_nino(uuid, text, text, text, text),
   public.borrar_nino(uuid), public.guardar_tarea(jsonb), public.borrar_tarea(uuid), public.aprobar_items(uuid[]),
   public.devolver_item(uuid, text), public.resolver_canje(uuid, boolean), public.dar_puntos(uuid, int, text),
+  public.editar_mi_perfil(text, text, text),
   public.ver_familia(text), public.entrar_nino(text, uuid, text), public.completar_item(uuid, text),
   public.deshacer_item(uuid), public.canjear(uuid), public.registrar_dispositivo(text), public.salir_dispositivo(text)
   to authenticated;

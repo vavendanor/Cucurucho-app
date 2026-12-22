@@ -5,15 +5,15 @@ import type { ExpoConfig } from 'expo/config';
 const firebase = existsSync('./google-services.json') ? './google-services.json' : undefined;
 
 export default (): ExpoConfig => ({
-  name: '¡Listo!',
-  slug: 'listo-tareas',
+  name: 'Cucurucho',
+  slug: 'cucurucho',
   version: '1.0.0',
   orientation: 'portrait',
   icon: './assets/icon.png',
   userInterfaceStyle: 'light',
   platforms: ['android', 'web'],
   android: {
-    package: 'cl.mindtech.listo',
+    package: 'cl.cucurucho.app',
     versionCode: Number(process.env.VERSION_CODE ?? 1),
     googleServicesFile: firebase,
     adaptiveIcon: { backgroundColor: '#4B32D6', foregroundImage: './assets/android-icon-foreground.png', monochromeImage: './assets/android-icon-monochrome.png' },

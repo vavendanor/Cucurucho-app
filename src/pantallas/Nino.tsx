@@ -4,12 +4,13 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useDatos } from '../datos';
 import { fechaLarga, hora, nombreRango, Periodo, rango, sumar } from '../fechas';
-import { avance, cerrada, Item, itemsDe, necesarias, racha, vencida } from '../logica';
+import { avance, cerrada, comoLeDicen, Item, itemsDe, necesarias, racha, vencida } from '../logica';
 import { programarMananas } from '../push';
 import { rpc, sb } from '../supabase';
-import { c, colorDe, f } from '../tema';
-import { Boton, Fiesta, Hoja, Pestanas, Segmento, Sub, T, Tarjeta, Titulo, Trozos, Vacio, vibrar } from '../ui';
+import { c, caras, colorDe, colores, f } from '../tema';
+import { Boton, Campo, Ficha, Fiesta, Fila as Linea, Grupo, Hoja, Pestanas, Segmento, Sub, T, Tarjeta, Titulo, Trozos, Vacio, vibrar } from '../ui';
 import { Avisos, Campana } from './Avisos';
+import { Emojis } from './Formularios';
 
 async function fotografiar(i: Item): Promise<string | null> {
   const { granted } = await ImagePicker.requestCameraPermissionsAsync();
@@ -30,7 +31,7 @@ export function PanelNino({ salir, push }: { salir: () => void; push: boolean | 
   const yo = d.ninos[0];
   const [tab, setTab] = useState<'tareas' | 'premios'>('tareas');
   const [p, setP] = useState<Periodo>('dia');
-  const [verAvisos, setVerAvisos] = useState(false); const [fiesta, setFiesta] = useState(0); const [detalle, setDetalle] = useState<Item | null>(null);
+  const [verAvisos, setVerAvisos] = useState(false); const [verPerfil, setVerPerfil] = useState(false); const [fiesta, setFiesta] = useState(0); const [detalle, setDetalle] = useState<Item | null>(null);
   const col = colorDe(yo.color);
   const puntos = d.saldos[yo.id] ?? 0, dias = racha(d.items, yo.id, d.hoy);
 
@@ -39,9 +40,9 @@ export function PanelNino({ salir, push }: { salir: () => void; push: boolean | 
     const dias = push ? [] : Array.from({ length: 7 }, (_, k) => sumar(d.hoy, k));
     programarMananas(dias.flatMap((fecha) => {
       const l = d.items.filter((i) => i.estado === 'pendiente' && i.inicio <= fecha && i.fin >= fecha && d.tareas[i.tarea_id]);
-      return l.length ? [{ fecha, titulo: `¡Buenos días, ${yo.nombre}! ${yo.emoji}`, cuerpo: `Hoy tienes ${l.length === 1 ? '1 tarea' : `${l.length} tareas`}: ${l.map((i) => `${d.tareas[i.tarea_id].emoji} ${d.tareas[i.tarea_id].titulo}`).join(', ')}` }] : [];
+      return l.length ? [{ fecha, titulo: `¡Buenos días, ${comoLeDicen(yo)}! ${yo.emoji}`, cuerpo: `Hoy tienes ${l.length === 1 ? '1 tarea' : `${l.length} tareas`}: ${l.map((i) => `${d.tareas[i.tarea_id].emoji} ${d.tareas[i.tarea_id].titulo}`).join(', ')}` }] : [];
     }), hora(d.familia.hora_manana));
-  }, [push, d.items, d.tareas, d.hoy, d.familia.hora_manana, yo.nombre, yo.emoji]);
+  }, [push, d.items, d.tareas, d.hoy, d.familia.hora_manana, yo]);
 
   const [a, b] = rango(p, d.hoy);
   // En semana y mes mostramos lo propio de ese período; lo de cada día vive en "Hoy".
@@ -62,8 +63,8 @@ export function PanelNino({ salir, push }: { salir: () => void; push: boolean | 
       <ScrollView contentContainerStyle={{ paddingBottom: 28 }}>
         <View style={[s.cabeza, { backgroundColor: col.fuerte, paddingTop: m.top + 16 }]}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <Pressable accessibilityRole="button" accessibilityLabel="Cambiar de niño" onPress={salir} style={[s.cara, { backgroundColor: col.claro }]}><Text style={{ fontSize: 34 }}>{yo.emoji}</Text></Pressable>
-            <View style={{ flex: 1 }}><Titulo style={{ color: c.blanco, fontSize: 28, lineHeight: 34 }}>{yo.nombre}</Titulo><T style={{ color: c.blanco }}>{fechaLarga(d.hoy)}</T></View>
+            <Pressable accessibilityRole="button" accessibilityLabel="Mi perfil" onPress={() => setVerPerfil(true)} style={[s.cara, { backgroundColor: col.claro }]}><Text style={{ fontSize: 34 }}>{yo.emoji}</Text></Pressable>
+            <View style={{ flex: 1 }}><Titulo style={{ color: c.blanco, fontSize: 28, lineHeight: 34 }}>{comoLeDicen(yo)}</Titulo><T style={{ color: c.blanco }}>{fechaLarga(d.hoy)}</T></View>
             <Campana abrir={() => setVerAvisos(true)} />
           </View>
           <View style={{ flexDirection: 'row', gap: 10 }}>
@@ -100,9 +101,24 @@ export function PanelNino({ salir, push }: { salir: () => void; push: boolean | 
       </ScrollView>
       <Pestanas color={col.fuerte} valor={tab} onChange={setTab} opciones={[{ k: 'tareas', emoji: '✅', texto: 'Mis tareas' }, { k: 'premios', emoji: '🎁', texto: 'Recompensas' }]} />
       <Detalle i={detalle} cerrar={() => setDetalle(null)} completar={completar} color={col.fuerte} />
+      {verPerfil ? <Perfil cerrar={() => setVerPerfil(false)} salir={salir} /> : null}
       <Avisos abierta={verAvisos} cerrar={() => setVerAvisos(false)} />
       {fiesta ? <Fiesta key={fiesta} onFin={() => setFiesta(0)} /> : null}
     </View>
+  );
+}
+
+function Perfil({ cerrar, salir }: { cerrar: () => void; salir: () => void }) {
+  const d = useDatos();
+  const yo = d.ninos[0];
+  const [x, setX] = useState({ apodo: yo.apodo ?? '', emoji: yo.emoji, color: yo.color });
+  return (
+    <Hoja abierta cerrar={cerrar} titulo="Mi perfil" pie={<Boton color={colorDe(x.color).fuerte} texto="Guardar" onPress={async () => { if (await d.hacer(() => rpc('editar_mi_perfil', { p_apodo: x.apodo, p_emoji: x.emoji, p_color: x.color }), '¡Quedó genial!')) cerrar(); }} />}>
+      <Campo etiqueta="Mi apodo" value={x.apodo} onChangeText={(apodo) => setX({ ...x, apodo })} maxLength={20} placeholder={yo.nombre} />
+      <Grupo etiqueta="Mi dibujo"><Emojis lista={caras} valor={x.emoji} onChange={(emoji) => setX({ ...x, emoji })} /></Grupo>
+      <Grupo etiqueta="Mi color"><Linea>{Object.entries(colores).map(([k, v]) => <Ficha key={k} texto={v.nombre} color={v.fuerte} activa={x.color === k} onPress={() => setX({ ...x, color: k })} />)}</Linea></Grupo>
+      <Boton suave texto="Cambiar de niño" onPress={() => { cerrar(); salir(); }} />
+    </Hoja>
   );
 }
 

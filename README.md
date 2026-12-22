@@ -1,11 +1,11 @@
-# ¡Listo!
+# Cucurucho
 
 App Android de tareas y recompensas para niños, con dos roles: **tutor** (administra) y **niño** (cada uno con su panel).
 
 ## Ponerla en marcha
 
 1. **Supabase**: crea un proyecto y aplica las dos migraciones de `supabase/migrations`. En Authentication activa *Allow anonymous sign-ins* (entrada de los niños con código y PIN).
-2. **Firebase** (notificaciones): crea un proyecto, agrega una app Android con paquete `cl.mindtech.listo`, descarga `google-services.json` y genera una llave de cuenta de servicio.
+2. **Firebase** (notificaciones): crea un proyecto, agrega una app Android con paquete `cl.cucurucho.app`, descarga `google-services.json` y genera una llave de cuenta de servicio.
 3. **Función de envío**: despliega `supabase/functions/enviar-avisos` sin verificación de JWT, con los secretos `FIREBASE_CUENTA` (el JSON de la cuenta de servicio) y `AVISOS_SECRETO` (un texto largo al azar). Luego, en SQL:
    ```sql
    insert into private.config values

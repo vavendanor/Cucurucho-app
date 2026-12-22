@@ -1,4 +1,4 @@
-# ¡Listo! App de tareas y recompensas
+# Cucurucho: app de tareas y recompensas
 
 Expo (ver versión en `package.json`; revisar los documentos de esa versión antes de usar sus APIs), TypeScript y Supabase. Solo Android; la web se usa para probar pantallas.
 

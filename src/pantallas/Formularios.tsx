@@ -19,7 +19,7 @@ export function Hora({ etiqueta, valor, onChange, desde = '06:00', hasta = '22:3
     </Grupo>
   );
 }
-const Emojis = ({ lista, valor, onChange }: { lista: readonly string[]; valor: string; onChange: (e: string) => void }) => (
+export const Emojis = ({ lista, valor, onChange }: { lista: readonly string[]; valor: string; onChange: (e: string) => void }) => (
   <Fila>{(lista.includes(valor) ? lista : [valor, ...lista]).map((e) => (
     <Pressable key={e} accessibilityRole="button" accessibilityLabel={`Dibujo ${e}`} accessibilityState={{ selected: e === valor }} onPress={() => onChange(e)}
       style={{ width: 48, height: 48, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: c.blanco, borderWidth: 3, borderColor: e === valor ? c.marca : c.blanco }}><Text style={{ fontSize: 25 }}>{e}</Text></Pressable>))}</Fila>
