@@ -4,14 +4,9 @@ App Android de tareas y recompensas para niños, con dos roles: **tutor** (admin
 
 ## Ponerla en marcha
 
-1. **Supabase**: crea un proyecto y aplica las dos migraciones de `supabase/migrations`. En Authentication activa *Allow anonymous sign-ins* (entrada de los niños con código y PIN).
+1. **Supabase**: crea un proyecto y aplica las migraciones en orden de `supabase/migrations`. En Authentication activa *Allow anonymous sign-ins* (entrada de los niños con código y PIN).
 2. **Firebase** (notificaciones): crea un proyecto, agrega una app Android con paquete `cl.mindtech.listo`, descarga `google-services.json` y genera una llave de cuenta de servicio.
-3. **Función de envío**: despliega `supabase/functions/enviar-avisos` sin verificación de JWT, con los secretos `FIREBASE_CUENTA` (el JSON de la cuenta de servicio) y `AVISOS_SECRETO` (un texto largo al azar). Luego, en SQL:
-   ```sql
-   insert into private.config values
-     ('avisos_url', 'https://TU-PROYECTO.supabase.co/functions/v1/enviar-avisos'),
-     ('avisos_secreto', 'EL MISMO TEXTO');
-   ```
+3. **Función de envío**: despliega `supabase/functions/enviar-avisos` sin verificación de JWT, con el secreto `FIREBASE_CUENTA` (el JSON de la cuenta de servicio). Luego, en SQL: `insert into private.config values ('avisos_url', 'https://TU-PROYECTO.supabase.co/functions/v1/enviar-avisos');`
 4. **APK**: `./compilar-apk.sh`, o la acción *Compilar APK* en GitHub (variables `SUPABASE_URL` y `SUPABASE_KEY`; secretos `GOOGLE_SERVICES_JSON`, `FIRMA_BASE64` y `FIRMA_CLAVE`). Usa siempre la misma firma: Android no actualiza una app firmada con otra.
 
 ## Avisos

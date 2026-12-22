@@ -1,5 +1,5 @@
 // Manda al teléfono los avisos pendientes usando Firebase Cloud Messaging.
-// La llama la base de datos (private.despachar) con un secreto compartido.
+// La llama la base de datos (private.despachar) con un secreto que se verifica en la base.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { importPKCS8, SignJWT } from 'npm:jose@6';
 
@@ -19,14 +19,14 @@ async function tokenGoogle(cuenta: { client_email: string; private_key: string }
 }
 
 Deno.serve(async (req) => {
-  const secreto = Deno.env.get('AVISOS_SECRETO');
-  if (!secreto || req.headers.get('x-avisos-secreto') !== secreto) return new Response('No autorizado', { status: 401 });
+  const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
+  const { data: autorizado } = await sb.rpc('aviso_autorizado', { p_secreto: req.headers.get('x-avisos-secreto') ?? '' });
+  if (autorizado !== true) return new Response('No autorizado', { status: 401 });
   const crudo = Deno.env.get('FIREBASE_CUENTA');
   if (!crudo) return new Response('Falta FIREBASE_CUENTA', { status: 503 });
   try {
     const cuenta = JSON.parse(crudo);
     const google = await tokenGoogle(cuenta); // antes de tomar avisos, para no perderlos si falla
-    const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
     const { data, error } = await sb.rpc('tomar_avisos');
     if (error) throw error;
     const fallidos: string[] = [], malos: string[] = [];
