@@ -1,0 +1,33 @@
+name: Compilar APK
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - name: Firebase
+        env: { GOOGLE_SERVICES: '${{ secrets.GOOGLE_SERVICES_JSON }}' }
+        run: if [ -n "$GOOGLE_SERVICES" ]; then printf '%s' "$GOOGLE_SERVICES" > google-services.json; else echo "::warning::Sin GOOGLE_SERVICES_JSON la app no recibe notificaciones"; fi
+      - name: Compilar
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_KEY: ${{ vars.SUPABASE_KEY }}
+          VERSION_CODE: ${{ github.run_number }}
+          FIRMA_BASE64: ${{ secrets.FIRMA_BASE64 }}
+          FIRMA_CLAVE: ${{ secrets.FIRMA_CLAVE }}
+        run: ./compilar-apk.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: listo-apk, path: listo.apk }
